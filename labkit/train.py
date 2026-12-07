@@ -124,7 +124,8 @@ def train(cfg: Config) -> dict:
     print(f"dataset: {json.dumps(report)}")
 
     load_dtype = torch.bfloat16 if dev.precision == "bf16" else torch.float32   # fp16 AMP wants fp32 masters
-    model = AutoModelForCausalLM.from_pretrained(cfg.model_id, dtype=load_dtype)
+    # Transformers 5.x enables Hub kernels by default; keep training reproducible offline.
+    model = AutoModelForCausalLM.from_pretrained(cfg.model_id, dtype=load_dtype, use_kernels=False)
     model.config.use_cache = False
     lcfg = LoraConfig(r=cfg.r, lora_alpha=cfg.alpha, lora_dropout=cfg.dropout,
                       target_modules=cfg.target_modules, task_type="CAUSAL_LM")
